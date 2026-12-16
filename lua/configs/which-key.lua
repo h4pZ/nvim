@@ -204,42 +204,11 @@ require("which-key").add({
   { "<leader>sH", "<cmd>lua require('snacks').picker.command_history()<cr>", desc = "Commands History", mode = "n" },
   { "<leader>st", "<cmd>lua require('nvchad.themes').open()<cr>", desc = "Themes", mode = "n" },
 
-  -- Flash (Hop-style) group
-  { "<leader>H", group = "Flash / Hop" },
-  { "<leader>Hh", function() require("flash").jump() end, desc = "Flash Jump (chars)", mode = { "n", "x", "o" } },
-  {
-    "<leader>HH",
-    function()
-      require("flash").jump({
-        pattern = "\\<\\w",
-        search = { mode = "search", max_length = 0 },
-        label = { after = { 0, 0 } },
-      })
-    end,
-    desc = "Flash Word (HopWord)",
-    mode = { "n", "x", "o" },
-  },
-  {
-    "<leader>Hp",
-    function()
-      require("flash").jump({ search = { mode = "search" } })
-    end,
-    desc = "Flash Pattern",
-    mode = { "n", "x", "o" },
-  },
-  {
-    "<leader>Hl",
-    function()
-      require("flash").jump({
-        search = { mode = "search", max_length = 0 },
-        label = { after = { 0, 0 } },
-        pattern = "^",
-      })
-    end,
-    desc = "Flash Line",
-    mode = { "n", "x", "o" },
-  },
-  { "<leader>Ht", function() require("flash").treesitter() end, desc = "Flash Treesitter", mode = { "n", "x", "o" } },
+  -- Hop group
+  { "<leader>H", group = "Hop" },
+  { "<leader>Hh", "<cmd>HopChar2<cr>", desc = "Hop 2 characters", mode = "n" },
+  { "<leader>Hp", "<cmd>HopPattern<cr>", desc = "Hop to pattern", mode = "n" },
+  { "<leader>HH", "<cmd>HopWord<cr>", desc = "Hop to word", mode = "n" },
 
   -- Terminal group
   { "<leader>t", group = "Terminal" },

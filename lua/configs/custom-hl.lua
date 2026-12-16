@@ -29,12 +29,6 @@ function M.set_custom_hl()
   vim.cmd('hi UfoPreviewNormal guibg=#262431')
   vim.cmd('hi UfoPreviewBorder guifg=#a8f9c4')
 
-  -- Flash (Hop-style high-contrast colors)
-  vim.api.nvim_set_hl(0, 'FlashBackdrop', { fg = '#666666', nocombine = true })
-  vim.api.nvim_set_hl(0, 'FlashLabel', { fg = '#ffffff', bg = '#ff007c', bold = true, nocombine = true })
-  vim.api.nvim_set_hl(0, 'FlashMatch', { fg = '#00dfff', bold = true, nocombine = true })
-  vim.api.nvim_set_hl(0, 'FlashCurrent', { fg = '#2b8db3', bold = true, nocombine = true })
-
   vim.cmd('hi SnacksDashboardHeader guifg=#f70067')
   vim.cmd('hi SnacksDashboardDesc guifg=#ebbcba')
   vim.cmd('hi SnacksDashboardIcon guifg=#ebbcba')
