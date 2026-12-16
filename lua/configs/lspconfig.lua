@@ -1,6 +1,11 @@
 local on_init = require("nvchad.configs.lspconfig").on_init
 local capabilities = require("nvchad.configs.lspconfig").capabilities
 
+local blink_ok, blink = pcall(require, "blink.cmp")
+if blink_ok then
+  capabilities = blink.get_lsp_capabilities(capabilities)
+end
+
 local servers = { "html", "cssls", "ruff", "clangd", "rust_analyzer", "svelte",
   "gopls", "golangci_lint_ls", "ty" }
 

@@ -1,6 +1,7 @@
 return {
   {
     "stevearc/conform.nvim",
+    cmd = { "ConformInfo" },
     -- event = 'BufWritePre', -- uncomment for format on save
     config = function()
       require "configs.conform"
@@ -17,8 +18,8 @@ return {
   },
   --
   {
-    "williamboman/mason.nvim",
-    lazy = false,
+    "mason-org/mason.nvim",
+    cmd = { "Mason", "MasonInstall", "MasonInstallAll", "MasonUpdate" },
     opts = {
       ensure_installed = {
         "lua-language-server", "stylua",
@@ -34,7 +35,7 @@ return {
 
   {
     "nvim-tree/nvim-tree.lua",
-    lazy = false,
+    cmd = { "NvimTreeToggle", "NvimTreeFocus", "NvimTreeOpen" },
     config = function()
       require "configs.nvim-tree"
     end,
@@ -42,7 +43,7 @@ return {
 
   {
     "ahmedkhalf/project.nvim",
-    lazy = false,
+    event = "VeryLazy",
     config = function()
       require "configs.project"
     end,
@@ -51,24 +52,21 @@ return {
   {
     "nvim-treesitter/nvim-treesitter",
     branch = "main",
-    opts = {
-      ensure_installed = {
-        "vim", "lua", "vimdoc",
-        "html", "css", "python",
-        "go", "gomod", "gosum", "gowork",
-        "c", "cpp",
-      },
-    },
+    lazy = false,
+    build = ":TSUpdate",
+    config = function()
+      require "configs.treesitter"
+    end,
   },
   -- My plugins
   {
     "nvim-treesitter/nvim-treesitter-context",
-    lazy = false,
+    event = { "BufReadPost", "BufNewFile" },
   },
 
   {
     "folke/which-key.nvim",
-    lazy = false,
+    event = "VeryLazy",
     config = function()
       require "configs.which-key"
     end,
@@ -83,7 +81,7 @@ return {
 
   {
     "Vigemus/iron.nvim",
-    lazy = false,
+    cmd = { "IronRepl", "IronRestart", "IronFocus", "IronHide" },
     config = function()
       require "configs.iron"
     end,
@@ -91,15 +89,15 @@ return {
 
   {
     "mfussenegger/nvim-dap",
-    lazy = false,
+    dependencies = { "rcarriga/nvim-dap-ui" },
     config = function()
       require "configs.dap"
     end,
-
   },
   {
     "mfussenegger/nvim-dap-python",
-    lazy = false,
+    ft = "python",
+    dependencies = { "mfussenegger/nvim-dap" },
     config = function()
       require "configs.dap-python"
     end,
@@ -117,7 +115,7 @@ return {
 
   {
     "rcarriga/nvim-dap-ui",
-    lazy = false,
+    dependencies = { "nvim-neotest/nvim-nio" },
     config = function()
       require "configs.dap-ui"
     end,
@@ -128,7 +126,6 @@ return {
     dependencies = {
       "nvim-neotest/nvim-nio",
       "nvim-lua/plenary.nvim",
-      "antoinemadec/FixCursorHold.nvim",
       "nvim-treesitter/nvim-treesitter",
       -- adapters
       "nvim-neotest/neotest-python",
@@ -150,54 +147,63 @@ return {
   },
 
   {
-    "iamcco/markdown-preview.nvim",
-    cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
-    build = ":call mkdp#util#install()",
-    init = function()
-      vim.g.mkdp_filetypes = { "markdown" }
-    end,
-    ft = { "markdown" },
-    lazy = true,
+    "selimacerbas/mdkite.nvim",
+    dependencies = { "selimacerbas/kitehost.nvim" },
+    cmd = { "MdKite" },
+    ft = { "markdown", "mermaid" },
+    opts = {},
   },
 
   {
-    "smoka7/hop.nvim",
-    lazy = false,
-    config = function()
-      require "configs.hop"
-    end,
+    "folke/flash.nvim",
+    event = "VeryLazy",
+    ---@type Flash.Config
+    opts = {
+      highlight = {
+        backdrop = true,
+      },
+    },
+    keys = {
+      { "s", mode = { "n", "x", "o" }, function() require("flash").jump() end, desc = "Flash" },
+      { "S", mode = { "n", "x", "o" }, function() require("flash").treesitter() end, desc = "Flash Treesitter" },
+      { "r", mode = "o", function() require("flash").remote() end, desc = "Remote Flash" },
+      { "R", mode = { "o", "x" }, function() require("flash").treesitter_search() end, desc = "Treesitter Search" },
+      { "<c-s>", mode = { "c" }, function() require("flash").toggle() end, desc = "Toggle Flash Search" },
+    },
   },
 
+  { import = "nvchad.blink.lazyspec" },
   {
-    "hrsh7th/nvim-cmp",
-    config = function()
-      require "configs.cmp"
+    "saghen/blink.cmp",
+    opts = function(_, opts)
+      return require("configs.blink")(opts)
     end,
   },
   {
     "karb94/neoscroll.nvim",
-    lazy = false,
+    event = "VeryLazy",
     config = function()
       require "configs.neoscroll"
-    end
+    end,
   },
   {
     "folke/todo-comments.nvim",
-    lazy = false,
+    event = { "BufReadPost", "BufNewFile" },
+    cmd = { "TodoTrouble", "TodoTelescope", "TodoQuickFix", "TodoLocList" },
     dependencies = { "nvim-lua/plenary.nvim" },
     config = function()
       require "configs.todo-comments"
     end,
-
   },
   {
     "folke/trouble.nvim",
-    cmd = "TroubleToggle",
+    cmd = "Trouble",
+    opts = {},
   },
 
   {
     "catgoose/nvim-colorizer.lua",
-    lazy = false,
+    event = { "BufReadPost", "BufNewFile" },
     config = function()
       require "configs.nvim-colorizer"
     end,
@@ -263,7 +269,7 @@ return {
             { icon = "󰈚 ", key = "o", desc = "Recent Files", action = ":Telescope oldfiles" },
             { icon = "󰈭 ", key = "w", desc = "Find Word", action = ":Telescope live_grep" },
             { icon = " ", key = "a", desc = "Bookmarks", action = ":Telescope marks" },
-            { icon = " ", key = "h", desc = "Themes", action = ":Telescope themes" },
+            { icon = " ", key = "h", desc = "Themes", action = ":lua require('nvchad.themes').open()" },
             { icon = "󰩈 ", key = "q", desc = "Quit", action = ":q" },
           }
         }
@@ -302,8 +308,9 @@ return {
   },
   {
     'MeanderingProgrammer/render-markdown.nvim',
-    lazy = false,
-    dependencies = { 'nvim-treesitter/nvim-treesitter', 'echasnovski/mini.nvim' }, -- if you use the mini.nvim suite
+    ft = { 'markdown' },
+    cmd = { 'RenderMarkdown' },
+    dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-mini/mini.nvim' }, -- if you use the mini.nvim suite
     config = function()
       require "configs.render-markdown"
     end,
@@ -311,27 +318,27 @@ return {
 
   {
     'akinsho/toggleterm.nvim',
-    lazy=false,
+    cmd = { 'ToggleTerm', 'TermExec' },
     version = "*",
     config = function()
-        require "configs.toggle-term"
-    end
+      require "configs.toggle-term"
+    end,
   },
   {
     'stevearc/aerial.nvim',
-    lazy = false,
+    cmd = { 'AerialToggle', 'AerialOpen', 'AerialNavToggle' },
     opts = {},
     -- Optional dependencies
     dependencies = {
-       "nvim-treesitter/nvim-treesitter",
-       "nvim-tree/nvim-web-devicons"
+      "nvim-treesitter/nvim-treesitter",
+      "nvim-tree/nvim-web-devicons",
     },
   },
   {
     'kevinhwang91/nvim-ufo',
-    lazy = false,
+    event = { 'BufReadPost', 'BufNewFile' },
     dependencies = {
-      'kevinhwang91/promise-async'
+      'kevinhwang91/promise-async',
     },
     config = function()
       require "configs.ufo"

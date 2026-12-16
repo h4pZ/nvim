@@ -148,9 +148,10 @@ require("which-key").add({
 
   -- Markdown group
   { "<leader>m", group = "Markdown" },
-  { "<leader>mp", "<cmd>MarkdownPreview<cr>", desc = "Markdown Preview", mode = "n" },
-  { "<leader>ms", "<cmd>MarkdownPreviewStop<cr>", desc = "Markdown Preview Stop", mode = "n" },
-  { "<leader>mt", "<cmd>MarkdownPreviewToggle<cr>", desc = "Markdown Preview Toggle", mode = "n" },
+  { "<leader>mp", "<cmd>MdKite start<cr>", desc = "Markdown Preview", mode = "n" },
+  { "<leader>ms", "<cmd>MdKite stop<cr>", desc = "Markdown Preview Stop", mode = "n" },
+  { "<leader>mt", "<cmd>MdKite toggle<cr>", desc = "Markdown Preview Toggle", mode = "n" },
+  { "<leader>mR", "<cmd>MdKite refresh<cr>", desc = "Markdown Preview Refresh", mode = "n" },
   { "<leader>mr", "<cmd>RenderMarkdown toggle<cr>", desc = "Render Markdown Toggle", mode = "n" },
 
   -- Git group
@@ -175,18 +176,18 @@ require("which-key").add({
   -- LSP group
   { "<leader>l", group = "LSP" },
   { "<leader>la", "<cmd>lua vim.lsp.buf.code_action()<cr>", desc = "Code Action", mode = "n" },
-  { "<leader>ld", "<cmd>TroubleToggle<cr>", desc = "Diagnostics", mode = "n" },
-  { "<leader>lw", "<cmd>Telescope lsp_workspace_diagnostics<cr>", desc = "Workspace Diagnostics", mode = "n" },
-  { "<leader>lf", "<cmd>lua vim.lsp.buf.format()<cr>", desc = "Format", mode = "n" },
+  { "<leader>ld", "<cmd>Trouble diagnostics toggle<cr>", desc = "Diagnostics", mode = "n" },
+  { "<leader>lw", "<cmd>Telescope diagnostics<cr>", desc = "Workspace Diagnostics", mode = "n" },
+  { "<leader>lf", function() require("conform").format({ async = true, lsp_format = "fallback" }) end, desc = "Format", mode = "n" },
   { "<leader>li", "<cmd>checkhealth vim.lsp<cr>", desc = "Info", mode = "n" },
   { "<leader>lI", "<cmd>Mason<cr>", desc = "Installer Info", mode = "n" },
-  { "<leader>lj", "<cmd>lua vim.diagnostic.goto_next()<CR>", desc = "Next Diagnostic", mode = "n" },
-  { "<leader>lk", "<cmd>lua vim.diagnostic.goto_prev()<cr>", desc = "Prev Diagnostic", mode = "n" },
+  { "<leader>lj", "<cmd>lua vim.diagnostic.jump({ count = 1, float = true })<cr>", desc = "Next Diagnostic", mode = "n" },
+  { "<leader>lk", "<cmd>lua vim.diagnostic.jump({ count = -1, float = true })<cr>", desc = "Prev Diagnostic", mode = "n" },
   { "<leader>ll", "<cmd>lua vim.lsp.codelens.run()<cr>", desc = "CodeLens Action", mode = "n" },
   { "<leader>lo", "<cmd>AerialToggle<cr>", desc = "Outline", mode = "n" },
-  { "<leader>lq", "<cmd>lua vim.lsp.diagnostic.set_loclist()<cr>", desc = "Quickfix", mode = "n" },
+  { "<leader>lq", "<cmd>lua vim.diagnostic.setloclist()<cr>", desc = "Quickfix", mode = "n" },
   { "<leader>lr", "<cmd>lua vim.lsp.buf.rename()<cr>", desc = "Rename", mode = "n" },
-  { "<leader>lR", "<cmd>TroubleToggle lsp_references<cr>", desc = "References", mode = "n" },
+  { "<leader>lR", "<cmd>Trouble lsp_references toggle<cr>", desc = "References", mode = "n" },
   { "<leader>ls", "<cmd>Telescope lsp_document_symbols<cr>", desc = "Document Symbols", mode = "n" },
   { "<leader>lt", "<cmd>lua vim.lsp.buf.type_definition()<cr>", desc = "Type Definition", mode = "n" },
   { "<leader>lS", "<cmd>Telescope lsp_dynamic_workspace_symbols<cr>", desc = "Workspace Symbols", mode = "n" },
@@ -201,13 +202,44 @@ require("which-key").add({
   { "<leader>sk", "<cmd>Telescope keymaps<cr>", desc = "Keymaps", mode = "n" },
   { "<leader>sc", "<cmd>lua require('snacks').picker.commands()<cr>", desc = "Commands Snack", mode = "n" },
   { "<leader>sH", "<cmd>lua require('snacks').picker.command_history()<cr>", desc = "Commands History", mode = "n" },
-  { "<leader>st", "<cmd>Telescope themes<cr>", desc = "Themes", mode = "n" },
+  { "<leader>st", "<cmd>lua require('nvchad.themes').open()<cr>", desc = "Themes", mode = "n" },
 
-  -- Hop group
-  { "<leader>H", group = "Hop" },
-  { "<leader>Hh", "<cmd>HopChar2<cr>", desc = "Hop 2 characters", mode = "n" },
-  { "<leader>Hp", "<cmd>HopPattern<cr>", desc = "Hop to pattern", mode = "n" },
-  { "<leader>HH", "<cmd>HopWord<cr>", desc = "Hop to word", mode = "n" },
+  -- Flash (Hop-style) group
+  { "<leader>H", group = "Flash / Hop" },
+  { "<leader>Hh", function() require("flash").jump() end, desc = "Flash Jump (chars)", mode = { "n", "x", "o" } },
+  {
+    "<leader>HH",
+    function()
+      require("flash").jump({
+        pattern = "\\<\\w",
+        search = { mode = "search", max_length = 0 },
+        label = { after = { 0, 0 } },
+      })
+    end,
+    desc = "Flash Word (HopWord)",
+    mode = { "n", "x", "o" },
+  },
+  {
+    "<leader>Hp",
+    function()
+      require("flash").jump({ search = { mode = "search" } })
+    end,
+    desc = "Flash Pattern",
+    mode = { "n", "x", "o" },
+  },
+  {
+    "<leader>Hl",
+    function()
+      require("flash").jump({
+        search = { mode = "search", max_length = 0 },
+        label = { after = { 0, 0 } },
+        pattern = "^",
+      })
+    end,
+    desc = "Flash Line",
+    mode = { "n", "x", "o" },
+  },
+  { "<leader>Ht", function() require("flash").treesitter() end, desc = "Flash Treesitter", mode = { "n", "x", "o" } },
 
   -- Terminal group
   { "<leader>t", group = "Terminal" },
