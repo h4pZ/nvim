@@ -7,6 +7,11 @@ local M = {}
 M.base46 = {
   theme = "rosepine",
   transparency = true,
+  hl_add = {
+    TabLine = { bg = "NONE" },
+    TabLineFill = { bg = "NONE" },
+    TabLineSel = { bg = "NONE" },
+  },
   hl_override = {
     NvDashAscii = { fg = "#f70067", bg = "black" },
 
@@ -14,6 +19,9 @@ M.base46 = {
     TelescopePromptTitle = { bg = "purple" },
     TelescopeResultsTitle = { fg = "white" },
 
+    TbBufOn = { bg = "one_bg" },
+    TbBufOnClose = { bg = "one_bg" },
+    TbBufOnModified = { bg = "one_bg" },
     TbLineBufOffModified = { fg = "orange" },
     TbLineBufOnClose = { fg = "white" },
     TbLineCloseAllBufsBtn = { fg = "orange" },

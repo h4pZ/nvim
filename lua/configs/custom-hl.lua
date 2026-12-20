@@ -1,5 +1,43 @@
 local M = {}
 
+local function resolve_base46_color(color)
+  if type(color) ~= "string" then
+    return nil
+  end
+  if color:sub(1, 1) == "#" or color == "NONE" or color == "none" then
+    return color
+  end
+  local ok, base46 = pcall(require, "base46")
+  if ok then
+    local ok30, base30 = pcall(base46.get_theme_tb, "base_30")
+    if ok30 and base30 and base30[color] then
+      return base30[color]
+    end
+    local ok16, base16 = pcall(base46.get_theme_tb, "base_16")
+    if ok16 and base16 and base16[color] then
+      return base16[color]
+    end
+  end
+  return nil
+end
+
+local function apply_active_buf_hl()
+  local ok, chadrc = pcall(require, "chadrc")
+  local override = ok and chadrc.base46 and chadrc.base46.hl_override or {}
+
+  for _, group in ipairs({ "TbBufOn", "TbBufOnClose", "TbBufOnModified" }) do
+    local spec = override[group]
+    if spec and spec.bg then
+      local bg = resolve_base46_color(spec.bg)
+      if bg then
+        local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+        hl.bg = bg
+        vim.api.nvim_set_hl(0, group, hl)
+      end
+    end
+  end
+end
+
 function M.set_custom_hl()
   vim.cmd('hi CursorLineNr guifg=#a8f9c4')
   vim.cmd('hi DapBreakpoint guifg=#f70067')
@@ -41,10 +79,26 @@ function M.set_custom_hl()
   vim.cmd('hi @comment guifg=#7c7a8e')
   vim.cmd('hi LineNr guifg=#7c7a8e')
 
-  vim.cmd('hi TabLine guibg=NONE')
-  vim.cmd('hi TbBufOn guibg=#191724')
-  vim.cmd('hi TbBufOnClose guibg=#191724')
-  vim.cmd('hi TbBufOnModified guibg=#191724')
+  vim.api.nvim_set_hl(0, 'TabLine', { bg = 'NONE' })
+  vim.api.nvim_set_hl(0, 'TabLineFill', { bg = 'NONE' })
+  vim.api.nvim_set_hl(0, 'TabLineSel', { bg = 'NONE' })
+
+  apply_active_buf_hl()
+
+  -- Re-apply once NvChad lazy-loads the tabufline highlights
+  if vim.o.showtabline ~= 2 then
+    local group = vim.api.nvim_create_augroup('CustomTablineHl', { clear = true })
+    vim.api.nvim_create_autocmd({ 'BufNew', 'BufNewFile', 'BufRead', 'TabEnter', 'TermOpen' }, {
+      group = group,
+      callback = function()
+        if vim.o.showtabline == 2 then
+          apply_active_buf_hl()
+          vim.cmd('redrawtabline')
+          vim.api.nvim_del_augroup_by_id(group)
+        end
+      end,
+    })
+  end
 end
 
 return M
