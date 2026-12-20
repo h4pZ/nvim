@@ -151,7 +151,9 @@ return {
     dependencies = { "selimacerbas/kitehost.nvim" },
     cmd = { "MdKite" },
     ft = { "markdown", "mermaid" },
-    opts = {},
+    config = function()
+      require "configs.mdkite"
+    end,
   },
 
   {
